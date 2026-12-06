@@ -1,7 +1,7 @@
 // KONGORU Teknik Servis alan modeli ve uygulama tipleri (V2 ile %100 uyumlu)
 
 export type ThemeMode = 'dark' | 'light';
-export type MobilePane = 'directory' | 'stage';
+export type MobilePane = 'directory' | 'stage' | 'manage';
 export type SyncStatus = 'online' | 'pending' | 'local' | 'offline';
 export type SaveIndicatorMode = 'idle' | 'saving' | 'saved' | 'error';
 export type RoundingMode = 'ceil100' | 'ceil10' | 'exact';

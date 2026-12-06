@@ -98,7 +98,7 @@ export function CustomerServiceGrid({
     }
   }
 
-  const columns = useMasonryColumns(containerRef, cards, 280);
+  const columns = useMasonryColumns(containerRef, cards, 265);
 
   if (!selectedDevice) {
     return (
@@ -150,7 +150,7 @@ export function CustomerServiceGrid({
                 <div className="flex items-center justify-between gap-2 border-b bg-[var(--bg-elevated)]/70 px-3.5 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <ServiceIconBadge groupName={card.group} className="size-6.5" />
-                    <h2 className="truncate text-[14px] font-semibold tracking-tight text-[var(--group-title-text)]">
+                    <h2 className="truncate text-[13.5px] font-semibold tracking-tight text-[var(--group-title-text)]">
                       {card.group}
                     </h2>
                   </div>
@@ -178,9 +178,9 @@ export function CustomerServiceGrid({
                           )
                         }
                         className={cn(
-                          'flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors',
+                          'flex min-h-13 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors',
                           isSelected
-                            ? 'bg-emerald-500/[0.08] shadow-[inset_3px_0_0_var(--quality-accent)] hover:bg-emerald-500/[0.12]'
+                            ? 'bg-[var(--price-bg)] hover:bg-[var(--price-bg)]'
                             : 'hover:bg-[var(--bg-elevated)]/65',
                           isTileFlashed && 'search-flash',
                         )}
@@ -199,9 +199,9 @@ export function CustomerServiceGrid({
                           <span
                             aria-hidden="true"
                             className={cn(
-                              'inline-flex size-4.5 items-center justify-center rounded-full border transition-colors',
+                              'inline-flex size-5 items-center justify-center rounded-full border transition-colors',
                               isSelected
-                                ? 'border-[var(--quality-accent)] bg-[var(--quality-accent)] text-emerald-950'
+                                ? 'border-[var(--quality-accent)] bg-[var(--quality-accent)] text-white'
                                 : 'border-[var(--border-strong)] bg-transparent',
                             )}
                           >

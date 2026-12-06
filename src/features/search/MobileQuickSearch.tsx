@@ -74,7 +74,7 @@ export function MobileQuickSearch({
             }
           }}
           placeholder="Model, hizmet veya parça ara..."
-          className="h-11 rounded-xl border-[var(--border-strong)] bg-[var(--bg-surface)] pr-9 pl-9 text-base"
+          className="h-10.5 rounded-xl border-[var(--border-strong)] bg-[var(--bg-surface)] pr-9 pl-9 text-base"
         />
         {query && (
           <button

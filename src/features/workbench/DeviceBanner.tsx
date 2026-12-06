@@ -103,16 +103,15 @@ export function DeviceBanner({
     }
   }
 
-  const serviceTabClass = isCustomerMode
-    ? 'flex-none font-medium text-muted-foreground shadow-none outline-none transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!border-transparent max-md:!h-auto max-md:shrink-0 max-md:select-none max-md:!rounded-none max-md:!border-0 max-md:!border-b-2 max-md:border-transparent max-md:!bg-transparent max-md:px-1 max-md:pt-2 max-md:pb-2.5 max-md:text-[13.5px] max-md:data-[state=active]:!border-transparent max-md:data-[state=active]:!border-b-foreground max-md:dark:data-[state=active]:!border-transparent max-md:dark:data-[state=active]:!border-b-foreground max-md:data-[state=active]:!bg-transparent max-md:dark:data-[state=active]:!bg-transparent max-md:data-[state=active]:text-foreground md:h-8.5 md:rounded-lg md:border md:border-border md:bg-[var(--bg-surface)] md:px-3 md:text-xs md:data-[state=active]:border-primary md:data-[state=active]:bg-primary md:data-[state=active]:text-primary-foreground md:dark:data-[state=active]:border-primary md:dark:data-[state=active]:bg-primary md:dark:data-[state=active]:text-primary-foreground'
-    : 'h-8.5 flex-none rounded-lg border border-border bg-[var(--bg-surface)] px-3 text-xs font-medium text-muted-foreground shadow-none outline-none [-webkit-tap-highlight-color:transparent] focus-visible:!outline-none focus-visible:!ring-0 data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground max-md:h-9 max-md:w-full max-md:justify-center';
+  const serviceTabClass =
+    'h-8.5 flex-none rounded-lg border border-border bg-[var(--bg-surface)] px-3 text-[13px] font-medium text-muted-foreground shadow-none outline-none transition-colors [-webkit-tap-highlight-color:transparent] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:h-8 sm:text-xs';
 
   return (
     <Card
       className={cn(
-        'gap-3 rounded-xl border bg-[var(--bg-surface)] px-4.5 py-3.5 shadow-none',
+        'gap-2.5 rounded-xl border bg-[var(--bg-surface)] px-4 py-3 shadow-none',
         isCustomerMode &&
-          'max-md:gap-2 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-0.5 max-md:py-1',
+          'max-md:gap-2.5 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:py-1',
       )}
     >
       {/* Ana Cihaz Başlık ve Metrik Alanı */}
@@ -124,9 +123,7 @@ export function DeviceBanner({
                 <button
                   type="button"
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md border border-[var(--brand-pill-border)] bg-[var(--brand-pill-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--brand-pill-text)] transition-colors hover:border-[var(--border-strong)]',
-                    isCustomerMode &&
-                      'max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:text-[13px] max-md:text-muted-foreground',
+                    'inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--brand-pill-border)] bg-[var(--brand-pill-bg)] px-2.5 text-xs font-medium text-[var(--brand-pill-text)] transition-colors hover:border-[var(--border-strong)]',
                   )}
                 >
                   <span>{selectedBrand || '-'}</span>
@@ -152,7 +149,7 @@ export function DeviceBanner({
                             onSelectBrandFromBanner(cat);
                           }}
                           className={cn(
-                            'flex min-h-[40px] w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-sm font-medium transition-colors sm:min-h-0 sm:text-xs',
+                            'flex min-h-11 w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors sm:min-h-9',
                             active
                               ? 'bg-primary text-primary-foreground'
                               : 'text-foreground hover:bg-[var(--bg-elevated)]',
@@ -195,7 +192,7 @@ export function DeviceBanner({
                 type="button"
                 className="group inline-flex max-w-full items-center gap-2 text-left"
               >
-                <h1 className="break-words text-xl font-semibold tracking-tight text-foreground max-md:text-[1.36rem] sm:text-2xl">
+                <h1 className="break-words text-xl font-semibold tracking-tight text-foreground sm:text-[1.35rem]">
                   {selectedDevice || 'Cihaz Seçin'}
                 </h1>
                 <ChevronDown
@@ -225,7 +222,7 @@ export function DeviceBanner({
                             onSelectDeviceFromBanner(selectedBrand, dev);
                           }}
                           className={cn(
-                            'flex min-h-[40px] w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition-colors sm:min-h-0 sm:text-xs',
+                            'flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors sm:min-h-9',
                             active
                               ? 'bg-primary text-primary-foreground'
                               : 'text-foreground hover:bg-[var(--bg-elevated)]',
@@ -251,7 +248,7 @@ export function DeviceBanner({
                 variant="outline"
                 size="sm"
                 onClick={() => setConfirmDeleteOpen(true)}
-                className="h-9 gap-1.5 border-[var(--danger-border)] bg-[var(--danger-soft)] text-xs text-[var(--danger)] hover:opacity-90"
+                className="h-9 gap-1.5 border-[var(--danger-border)] bg-[var(--danger-soft)] text-xs text-[var(--danger)] hover:opacity-90 sm:h-8.5"
               >
                 <Trash2 className="size-3.5" />
                 <span>Cihazı Sil</span>
@@ -271,24 +268,11 @@ export function DeviceBanner({
 
       {selectedDevice && serviceGroupNames.length > 0 && (
         <div
-          className={cn(
-            'border-t pt-2.5',
-            isCustomerMode && 'max-md:border-t-0 max-md:pt-0',
-          )}
+          className={cn('border-t pt-2.5', isCustomerMode && 'max-md:border-t-0 max-md:pt-0')}
         >
           <Tabs value={activeServiceFilter} onValueChange={onSelectServiceFilter}>
-            <TabsList
-              className={cn(
-                '!h-auto w-full flex-wrap justify-start gap-2 rounded-none bg-transparent p-0 group-data-[orientation=horizontal]/tabs:!h-auto',
-                isCustomerMode
-                  ? 'max-md:no-scrollbar max-md:flex-nowrap max-md:gap-4.5 max-md:overflow-x-auto max-md:overflow-y-hidden max-md:touch-pan-x max-md:overscroll-x-contain max-md:border-b max-md:border-border max-md:pb-0'
-                  : 'max-md:grid max-md:grid-cols-2 max-md:gap-1.5',
-              )}
-            >
-              <TabsTrigger
-                value="ALL"
-                className={cn(serviceTabClass, !isCustomerMode && 'max-md:col-span-2')}
-              >
+            <TabsList className="no-scrollbar !h-auto w-full flex-nowrap justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent p-0 pb-0.5 touch-pan-x overscroll-x-contain group-data-[orientation=horizontal]/tabs:!h-auto lg:flex-wrap lg:overflow-visible">
+              <TabsTrigger value="ALL" className={serviceTabClass}>
                 Tümü
               </TabsTrigger>
               {serviceGroupNames.map((grp) => (

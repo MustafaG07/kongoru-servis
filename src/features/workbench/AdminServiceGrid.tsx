@@ -119,8 +119,7 @@ function AdminTileRow({
       }}
       className={cn(
         'cursor-pointer space-y-2 px-3 py-2.5 transition-colors hover:bg-[var(--bg-elevated)]/65',
-        calc.hasPrice && 'shadow-[inset_3px_0_0_var(--quality-accent)]',
-        isSummarySelected && 'bg-accent shadow-[inset_3px_0_0_var(--foreground)]',
+        isSummarySelected && 'bg-accent',
         isFlashed && 'search-flash',
       )}
     >
@@ -136,7 +135,7 @@ function AdminTileRow({
               savedVisible ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
           >
-            ✓ Kaydedildi
+            Kaydedildi
           </span>
           <button
             type="button"
@@ -146,14 +145,14 @@ function AdminTileRow({
             }}
             title="Kaliteyi Sil"
             aria-label={`${quality} kalitesini sil`}
-            className="inline-flex size-5.5 items-center justify-center rounded text-muted-foreground opacity-65 transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:opacity-100"
+            className="inline-flex size-7 items-center justify-center rounded text-muted-foreground opacity-75 transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:opacity-100 sm:size-6"
           >
             <Trash2 className="size-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-[1fr_1fr_minmax(92px,auto)] items-end gap-2">
+      <div className="grid grid-cols-[1fr_1fr_minmax(88px,auto)] items-end gap-2">
         <div className="space-y-1">
           <Label htmlFor={`${baseId}-usd`} className="text-[11px] font-medium text-muted-foreground">
             Maliyet ($)
@@ -174,7 +173,7 @@ function AdminTileRow({
                 onPriceChange(e.target.value, labor);
                 triggerSaved();
               }}
-              className="mono-nums no-spinner h-[30px] bg-[var(--bg-elevated)] pr-2 pl-5 text-right text-base font-medium sm:text-[13px]"
+              className="mono-nums no-spinner h-9.5 bg-[var(--bg-elevated)] pr-2 pl-5 text-right text-base font-medium sm:h-[34px] sm:text-[13px]"
             />
           </div>
         </div>
@@ -199,7 +198,7 @@ function AdminTileRow({
                 onPriceChange(usd, e.target.value);
                 triggerSaved();
               }}
-              className="mono-nums no-spinner h-[30px] bg-[var(--bg-elevated)] pr-2 pl-5 text-right text-base font-medium sm:text-[13px]"
+              className="mono-nums no-spinner h-9.5 bg-[var(--bg-elevated)] pr-2 pl-5 text-right text-base font-medium sm:h-[34px] sm:text-[13px]"
             />
           </div>
         </div>
@@ -210,7 +209,7 @@ function AdminTileRow({
           </span>
           <div
             className={cn(
-              'mono-nums flex h-[30px] items-center justify-center rounded-md px-2.5 text-[13px] font-semibold whitespace-nowrap text-[var(--price-text)]',
+              'mono-nums flex h-9.5 items-center justify-center rounded-md px-2.5 text-[13px] font-semibold whitespace-nowrap text-[var(--price-text)] sm:h-[34px]',
               calc.hasPrice
                 ? 'border border-[var(--price-border)] bg-[var(--price-bg)]'
                 : 'border border-dashed border-[var(--price-border)] bg-[var(--price-bg)]/50',
@@ -270,7 +269,7 @@ export function AdminServiceGrid({
     };
   });
 
-  const columns = useMasonryColumns(containerRef, cards, 300);
+  const columns = useMasonryColumns(containerRef, cards, 265);
 
   if (!selectedDevice) {
     return (
@@ -323,7 +322,7 @@ export function AdminServiceGrid({
                   <div className="flex items-center justify-between gap-2 border-b bg-[var(--bg-elevated)]/70 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <ServiceIconBadge groupName={card.group} className="size-6.5" />
-                      <h2 className="truncate text-[14px] font-semibold tracking-tight text-[var(--group-title-text)]">
+                      <h2 className="truncate text-[13.5px] font-semibold tracking-tight text-[var(--group-title-text)]">
                         {card.group}
                       </h2>
                     </div>
@@ -341,7 +340,7 @@ export function AdminServiceGrid({
                             type="button"
                             title={`${card.group} grubuna kalite ekle`}
                             aria-label={`${card.group} grubuna kalite ekle`}
-                            className="inline-flex size-6 items-center justify-center rounded text-muted-foreground opacity-75 transition-colors hover:bg-background hover:text-foreground hover:opacity-100"
+                            className="inline-flex size-7 items-center justify-center rounded text-muted-foreground opacity-80 transition-colors hover:bg-background hover:text-foreground hover:opacity-100"
                           >
                             <Plus className="size-3.5" />
                           </button>
@@ -363,7 +362,7 @@ export function AdminServiceGrid({
                             <Input
                               value={inlineQualityName}
                               onChange={(e) => setInlineQualityName(e.target.value)}
-                              placeholder="Örn: Revize"
+                              aria-label="Yeni kalite adı"
                               className="h-8 bg-[var(--bg-elevated)] text-base sm:text-xs"
                               autoFocus
                             />
@@ -389,7 +388,7 @@ export function AdminServiceGrid({
                         onClick={() => setPendingDelete({ kind: 'group', group: card.group })}
                         title="Hizmeti Sil"
                         aria-label={`${card.group} hizmetini sil`}
-                        className="inline-flex size-6 items-center justify-center rounded text-muted-foreground opacity-65 transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:opacity-100"
+                        className="inline-flex size-7 items-center justify-center rounded text-muted-foreground opacity-80 transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:opacity-100"
                       >
                         <Trash2 className="size-3.5" />
                       </button>

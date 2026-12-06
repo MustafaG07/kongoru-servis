@@ -98,7 +98,7 @@ export function GlobalSearchDialog({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Model, işlem veya parça ara (Örn: iphone 17 pro max filmli ahize)"
+            placeholder="Model, işlem veya parça ara"
             className="h-12 text-[15px]"
           />
           <CommandList className="max-h-[480px] p-3">

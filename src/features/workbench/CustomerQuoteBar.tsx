@@ -35,12 +35,12 @@ export function CustomerQuoteBar({
   return (
     <div
       aria-live="polite"
-      className="no-print fixed bottom-3.5 left-1/2 z-45 flex w-[min(520px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-xl"
+      className="no-print fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] left-1/2 z-45 flex w-[min(520px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-xl"
     >
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
           <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left">
-            <span className="mono-nums inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--quality-accent)] text-sm font-semibold text-emerald-950">
+            <span className="mono-nums inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--quality-accent)] text-sm font-semibold text-white">
               {list.length}
             </span>
             <div className="min-w-0">
@@ -109,7 +109,7 @@ export function CustomerQuoteBar({
         variant="ghost"
         size="sm"
         onClick={onClearAll}
-        className="shrink-0 gap-1.5 text-xs font-medium"
+        className="h-10 shrink-0 gap-1.5 text-xs font-medium"
       >
         <Trash2 className="size-3.5" />
         Temizle

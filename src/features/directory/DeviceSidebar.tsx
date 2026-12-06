@@ -1,5 +1,15 @@
 import { useState, type RefObject } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronLeft, Search, Trash2, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Check,
+  MoreHorizontal,
+  Search,
+  Trash2,
+  Wrench,
+  X,
+} from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,15 +20,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from '@/components/ui/empty';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -26,7 +34,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarRail,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import type { DevicesByBrand } from '@/types';
 import { cn } from '@/utils/cn';
 
@@ -44,7 +65,6 @@ interface DeviceSidebarProps {
   onMoveDevice: (brand: string, device: string, delta: -1 | 1) => void;
   onSortBrandDevices: (brand: string) => void;
   onRemoveDevice: (brand: string, device: string) => void;
-  onBackToStageMobile: () => void;
   searchInputRef?: RefObject<HTMLInputElement | null>;
 }
 
@@ -62,12 +82,13 @@ export function DeviceSidebar({
   onMoveDevice,
   onSortBrandDevices,
   onRemoveDevice,
-  onBackToStageMobile,
   searchInputRef,
 }: DeviceSidebarProps) {
+  const { isMobile, setOpenMobile } = useSidebar();
   const [pendingDelete, setPendingDelete] = useState<{ brand: string; device: string } | null>(
     null,
   );
+  if (isMobile) return null;
   const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
   const targetBrands = activeBrandFilter === 'ALL' ? categories : [activeBrandFilter];
   const canReorder = !isCustomerMode && !q;
@@ -86,50 +107,59 @@ export function DeviceSidebar({
     .filter((entry) => entry.devices.length > 0);
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-r bg-[var(--bg-surface)]">
-      <div className="shrink-0 space-y-2 border-b p-3.5">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={onBackToStageMobile}
-          className="w-full justify-start gap-1.5 lg:hidden"
-        >
-          <ChevronLeft className="size-4" />
-          Fiyatlara Dön
-        </Button>
+    <Sidebar variant="floating" className="no-print">
+      <SidebarHeader className="gap-2.5 p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              onClick={() => {
+                onChangeBrandFilter('ALL');
+                onChangeSearchQuery('');
+              }}
+              className="h-12 data-[active=true]:bg-transparent"
+            >
+              <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                <Wrench className="size-4" />
+              </div>
+              <div className="flex flex-col gap-0.5 leading-none">
+                <span className="text-[15px] font-semibold tracking-tight">KONGORU</span>
+                <span className="text-xs text-muted-foreground">
+                  {isCustomerMode ? 'Fiyat Listesi' : 'Yönetici Paneli'}
+                </span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
 
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
           <Input
             ref={searchInputRef}
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearchQuery(e.target.value)}
             placeholder="Model veya marka ara"
-            className="h-9 bg-[var(--bg-elevated)] pr-12 pl-8 text-base sm:text-[13px]"
+            className="h-9 bg-background pr-9 pl-8.5 text-sm md:text-[13px]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onChangeSearchQuery('')}
               aria-label="Aramayı temizle"
-              className="absolute right-7 inline-flex size-4.5 items-center justify-center rounded bg-muted text-muted-foreground hover:text-foreground"
+              className="absolute right-2 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              <X className="size-3" />
+              <X className="size-3.5" />
             </button>
           )}
-          <kbd className="mono-nums pointer-events-none absolute right-2 hidden rounded border bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10.5px] text-muted-foreground sm:inline-block">
-            /
-          </kbd>
         </div>
 
         <Select value={activeBrandFilter} onValueChange={onChangeBrandFilter}>
-          <SelectTrigger className="h-8.5 w-full bg-[var(--bg-elevated)] text-xs font-medium">
-            <SelectValue placeholder="Tüm Markalar" />
+          <SelectTrigger className="h-9 w-full bg-background text-[13px] data-[size=default]:h-9">
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">Tüm Markalar</SelectItem>
+            <SelectItem value="ALL">Tüm markalar</SelectItem>
             {categories.map((cat) => (
               <SelectItem key={cat} value={cat}>
                 {cat}
@@ -137,125 +167,119 @@ export function DeviceSidebar({
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </SidebarHeader>
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-4 p-2.5 pb-6">
+      <SidebarContent>
+        <SidebarGroup>
           {grouped.length === 0 ? (
-            <Empty className="border-dashed py-8">
-              <EmptyHeader>
-                <EmptyTitle className="text-sm">Cihaz bulunamadı</EmptyTitle>
-                <EmptyDescription className="text-xs">
-                  Aramayla eşleşen cihaz bulunamadı.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+              Aramayla eşleşen cihaz bulunamadı.
+            </div>
           ) : (
-            grouped.map(({ brand, devices }) => (
-              <div key={brand} className="space-y-1">
-                <div className="flex items-center justify-between gap-2 px-2 py-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-[11.5px] font-semibold tracking-wide text-muted-foreground">
-                      {brand}
-                    </span>
-                    <span className="mono-nums text-[11px] text-muted-foreground/75">
-                      {devices.length}
-                    </span>
+            <SidebarMenu className="gap-1.5">
+              {grouped.map(({ brand, devices }) => (
+                <SidebarMenuItem key={brand}>
+                  <div className="flex items-center justify-between gap-1 px-2 py-0.5">
+                    <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-sidebar-foreground">
+                      <span className="truncate">{brand}</span>
+                      <span className="mono-nums font-normal text-muted-foreground">
+                        {devices.length}
+                      </span>
+                    </div>
+                    {canReorder && devices.length > 1 && (
+                      <button
+                        type="button"
+                        title="Nesle göre sırala"
+                        aria-label={`${brand} cihazlarını nesle göre sırala`}
+                        onClick={() => onSortBrandDevices(brand)}
+                        className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      >
+                        <ArrowUpDown className="size-3.5" />
+                      </button>
+                    )}
                   </div>
 
-                  {canReorder && devices.length > 1 && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          onClick={() => onSortBrandDevices(brand)}
-                          aria-label={`${brand} cihazlarını nesle göre sırala`}
-                          className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-[var(--bg-elevated)] hover:text-foreground"
+                  <SidebarMenuSub className="mr-0 ml-2.5 pr-0">
+                    {devices.map((dev, idx) => {
+                      const isActive = brand === selectedBrand && dev === selectedDevice;
+                      return (
+                        <SidebarMenuSubItem
+                          key={`${brand}-${dev}`}
+                          className="group/sub-item flex items-center"
                         >
-                          <ArrowUpDown className="size-3" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>Nesle göre sırala</TooltipContent>
-                    </Tooltip>
-                  )}
-                </div>
-
-                <div className="space-y-0.5">
-                  {devices.map((dev, idx) => {
-                    const isActive = brand === selectedBrand && dev === selectedDevice;
-                    return (
-                      <div
-                        key={`${brand}-${dev}`}
-                        className={cn(
-                          'group flex min-h-[34px] items-center gap-1 rounded-lg border border-transparent transition-colors',
-                          isActive
-                            ? 'border-[var(--border-strong)] bg-accent text-foreground'
-                            : 'text-secondary-foreground hover:bg-[var(--bg-elevated)] hover:text-foreground',
-                        )}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => onSelectDevice(brand, dev)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[13px] font-medium leading-snug"
-                        >
-                          <span className="min-w-0 break-words">{dev}</span>
-                          {!canReorder && isActive && (
-                            <Check className="size-3.5 shrink-0 text-[var(--quality-accent)]" />
-                          )}
-                        </button>
-
-                        {!isCustomerMode && (
-                          <div className="flex shrink-0 items-center gap-0.5 pr-1.5 opacity-80 group-hover:opacity-100">
-                            {canReorder && (
-                              <>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-xs"
-                                  disabled={idx === 0}
-                                  onClick={() => onMoveDevice(brand, dev, -1)}
-                                  title="Yukarı taşı"
-                                  aria-label={`${dev} yukarı taşı`}
-                                  className="size-6"
-                                >
-                                  <ArrowUp className="size-3" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-xs"
-                                  disabled={idx === devices.length - 1}
-                                  onClick={() => onMoveDevice(brand, dev, 1)}
-                                  title="Aşağı taşı"
-                                  aria-label={`${dev} aşağı taşı`}
-                                  className="size-6"
-                                >
-                                  <ArrowDown className="size-3" />
-                                </Button>
-                              </>
-                            )}
-                            <Button
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={isActive}
+                            className="h-auto min-h-8 flex-1 py-1.5 text-[13px] leading-snug"
+                          >
+                            <button
                               type="button"
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => setPendingDelete({ brand, device: dev })}
-                              title="Cihazı sil"
-                              aria-label={`${dev} cihazını sil`}
-                              className="size-6 text-muted-foreground hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
+                              onClick={() => {
+                                onSelectDevice(brand, dev);
+                                setOpenMobile(false);
+                              }}
+                              className="w-full text-left"
                             >
-                              <Trash2 className="size-3" />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
+                              <span className="min-w-0 flex-1 break-words whitespace-normal">
+                                {dev}
+                              </span>
+                              {isActive && (
+                                <Check className="size-3.5 shrink-0 text-[var(--quality-accent)]" />
+                              )}
+                            </button>
+                          </SidebarMenuSubButton>
+
+                          {!isCustomerMode && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`${dev} işlemleri`}
+                                  className={cn(
+                                    'ml-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:opacity-100 data-[state=open]:opacity-100',
+                                    'opacity-100 md:opacity-0 md:group-hover/sub-item:opacity-100 md:group-focus-within/sub-item:opacity-100',
+                                  )}
+                                >
+                                  <MoreHorizontal className="size-3.5" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-44">
+                                {canReorder && (
+                                  <>
+                                    <DropdownMenuItem
+                                      disabled={idx === 0}
+                                      onClick={() => onMoveDevice(brand, dev, -1)}
+                                    >
+                                      <ArrowUp /> Yukarı taşı
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      disabled={idx === devices.length - 1}
+                                      onClick={() => onMoveDevice(brand, dev, 1)}
+                                    >
+                                      <ArrowDown /> Aşağı taşı
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => setPendingDelete({ brand, device: dev })}
+                                >
+                                  <Trash2 /> Cihazı sil
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </SidebarMenuSubItem>
+                      );
+                    })}
+                  </SidebarMenuSub>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
           )}
-        </div>
-      </ScrollArea>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarRail />
 
       <AlertDialog
         open={pendingDelete !== null}
@@ -287,6 +311,6 @@ export function DeviceSidebar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </aside>
+    </Sidebar>
   );
 }

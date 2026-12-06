@@ -9,6 +9,14 @@ import {
   UserCheck,
   DatabaseBackup,
 } from 'lucide-react';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +47,8 @@ interface TopbarProps {
   onOpenPasswordModal: () => void;
   hasTodayBackup: boolean;
   backupCount: number;
+  selectedBrand: string;
+  selectedDevice: string;
 }
 
 export function Topbar({
@@ -55,6 +65,8 @@ export function Topbar({
   onOpenPasswordModal,
   hasTodayBackup,
   backupCount,
+  selectedBrand,
+  selectedDevice,
 }: TopbarProps) {
   const [authPopoverOpen, setAuthPopoverOpen] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -90,44 +102,54 @@ export function Topbar({
   return (
     <header
       className={cn(
-        'flex min-h-[58px] shrink-0 items-center justify-between gap-3 border-b bg-[var(--bg-surface)] px-4 py-2 lg:px-5',
-        isCustomerMode &&
-          'max-md:min-h-[48px] max-md:border-b-0 max-md:bg-[var(--bg-canvas)] max-md:px-4 max-md:pt-2.5 max-md:pb-1.5',
+        'flex h-14 shrink-0 items-center justify-between gap-2.5 px-3.5 pt-[env(safe-area-inset-top)] md:px-5',
       )}
     >
-      <div className="flex min-w-0 items-center gap-0">
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger
+          className="-ml-1 hidden size-9 md:inline-flex"
+          aria-label="Cihaz listesini aç veya kapat"
+        />
+        <Separator orientation="vertical" className="mr-1 hidden h-4.5 md:block" />
         <div
           onDoubleClick={() => handleOpenAuth(true)}
           title={isCustomerMode ? 'Yönetici erişimi için çift tıklayın' : 'KONGORU'}
-          className="flex cursor-pointer select-none items-center gap-3 lg:w-[259px] lg:shrink-0 lg:pr-3"
+          className="min-w-0 select-none"
         >
-          <div className="min-w-0">
-            <div className="text-[15px] font-semibold tracking-tight text-foreground leading-tight">
-              KONGORU
-            </div>
-            <div className="hidden truncate text-[11.5px] font-normal text-muted-foreground md:block">
-              {isCustomerMode
-                ? 'Servis Fiyat Listesi'
-                : 'Yönetici Modu — Kur, KDV ve Maliyet Kontrolü'}
-            </div>
-          </div>
+          <Breadcrumb>
+            <BreadcrumbList className="flex-nowrap">
+              <BreadcrumbItem>
+                <span className="font-semibold text-foreground">KONGORU</span>
+              </BreadcrumbItem>
+              {selectedBrand && (
+                <>
+                  <BreadcrumbSeparator className="hidden md:block" />
+                  <BreadcrumbItem className="hidden md:block">{selectedBrand}</BreadcrumbItem>
+                </>
+              )}
+              <BreadcrumbSeparator className="hidden sm:block" />
+              <BreadcrumbItem className="hidden min-w-0 sm:block">
+                <BreadcrumbPage className="truncate font-medium">
+                  {selectedDevice || 'Cihaz seçin'}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </div>
 
         {!isCustomerMode && (
-          <>
-            <Separator orientation="vertical" className="mr-4 hidden h-6 sm:block" />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onSyncCloud}
-              title="Bulut / yerel senkronizasyon durumu (tıklayarak eşitleyin)"
-              className="h-8 gap-2 rounded-md bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-            >
-              <span className={cn('size-2 rounded-full shrink-0', syncDotClass)} />
-              <span>{syncText}</span>
-            </Button>
-          </>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onSyncCloud}
+            title="Bulut / yerel senkronizasyon durumu (tıklayarak eşitleyin)"
+            aria-label={`Senkronizasyon: ${syncText}`}
+            className="ml-1 h-9 gap-2 bg-[var(--bg-surface)] px-3 text-xs font-medium text-muted-foreground shadow-none hover:text-foreground sm:ml-2 sm:h-8.5"
+          >
+            <span className={cn('size-2 shrink-0 rounded-full', syncDotClass)} />
+            <span className="hidden sm:inline">{syncText}</span>
+          </Button>
         )}
       </div>
 
@@ -136,7 +158,7 @@ export function Topbar({
         variant="outline"
         onClick={onOpenGlobalSearch}
         aria-label="Genel akıllı arama aç"
-        className="hidden h-9 flex-[0_1_360px] justify-between gap-2 rounded-lg border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-[13px] font-medium text-muted-foreground shadow-none hover:border-foreground/50 hover:bg-[var(--bg-surface)] hover:text-foreground lg:inline-flex"
+        className="hidden h-9 flex-[0_1_370px] justify-between gap-2 rounded-lg border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] font-normal text-muted-foreground shadow-none hover:bg-[var(--bg-elevated)] hover:text-foreground lg:inline-flex"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Search className="size-3.5 shrink-0 text-foreground" />
@@ -155,7 +177,7 @@ export function Topbar({
               variant="ghost"
               size="sm"
               onClick={onSwitchToCustomerMode}
-              className="h-8 gap-1.5 text-xs font-medium"
+              className="h-9 gap-1.5 text-xs font-medium sm:h-8.5"
             >
               <UserCheck className="size-3.5" />
               <span className="hidden sm:inline">Müşteri Görünümü</span>
@@ -173,9 +195,9 @@ export function Topbar({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       aria-label="Yönetici Girişi"
-                      className="text-foreground"
+                      className="text-foreground max-sm:size-10"
                     >
                       <Lock className="size-4" />
                     </Button>
@@ -236,10 +258,10 @@ export function Topbar({
             <Button
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               onClick={onToggleTheme}
               aria-label="Tema Değiştir"
-              className="text-foreground"
+              className="text-foreground max-sm:size-10"
             >
               {theme === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
             </Button>
@@ -257,9 +279,9 @@ export function Topbar({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon"
                     aria-label="Yönetici Ayarları"
-                    className="text-foreground"
+                    className="text-foreground max-sm:size-10"
                   >
                     <MoreVertical className="size-4" />
                   </Button>

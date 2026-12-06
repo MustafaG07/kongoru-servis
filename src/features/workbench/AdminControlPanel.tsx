@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { calculatePrice, formatTry, readItemPriceFromState } from '@/services/pricing';
 import type {
   AdminSummarySelection,
@@ -35,6 +36,13 @@ interface AdminControlPanelProps {
   onAddBrand: (brandName: string) => boolean;
 }
 
+type AddTab = 'device' | 'quality' | 'group' | 'brand';
+
+const fieldLabel = 'text-xs font-medium leading-none text-muted-foreground';
+const fieldInput = 'h-10 bg-[var(--bg-elevated)] text-base sm:h-9 sm:text-[13px]';
+const fieldSelect =
+  'h-10 w-full min-w-0 bg-[var(--bg-elevated)] text-base data-[size=default]:h-10 sm:h-9 sm:text-[13px] sm:data-[size=default]:h-9';
+
 export function AdminControlPanel({
   financeConfig,
   onFinanceChange,
@@ -52,22 +60,29 @@ export function AdminControlPanel({
 }: AdminControlPanelProps) {
   const groupKeys = Object.keys(serviceGroups);
 
+  const [tab, setTab] = useState<AddTab>('device');
   const [deviceBrand, setDeviceBrand] = useState(selectedBrand || categories[0] || '');
   const [newDeviceName, setNewDeviceName] = useState('');
-
   const [qualityGroup, setQualityGroup] = useState(groupKeys[0] || '');
   const [newQualityName, setNewQualityName] = useState('');
-
   const [newGroupName, setNewGroupName] = useState('');
   const [newBrandName, setNewBrandName] = useState('');
 
+  const prevSelectedBrandRef = useRef(selectedBrand);
+
   useEffect(() => {
-    if (selectedBrand && categories.includes(selectedBrand)) {
-      setDeviceBrand(selectedBrand);
-    } else if (!categories.includes(deviceBrand)) {
-      setDeviceBrand(categories[0] || '');
-    }
-  }, [categories, deviceBrand, selectedBrand]);
+    const selectedBrandChanged = prevSelectedBrandRef.current !== selectedBrand;
+    prevSelectedBrandRef.current = selectedBrand;
+
+    setDeviceBrand((prev) => {
+      if (selectedBrandChanged && selectedBrand && categories.includes(selectedBrand)) {
+        return selectedBrand;
+      }
+      if (prev && categories.includes(prev)) return prev;
+      if (selectedBrand && categories.includes(selectedBrand)) return selectedBrand;
+      return categories[0] || '';
+    });
+  }, [categories, selectedBrand]);
 
   useEffect(() => {
     if (!groupKeys.includes(qualityGroup)) {
@@ -82,10 +97,10 @@ export function AdminControlPanel({
   );
 
   let serviceText = 'Seçilmedi';
-  let priceText = '- ₺';
+  let priceText = '— ₺';
 
   if (hasMatchingSummary && selectedSummary) {
-    serviceText = `${selectedSummary.group} - ${selectedSummary.quality}`;
+    serviceText = `${selectedSummary.group} · ${selectedSummary.quality}`;
     const { usd, labor } = readItemPriceFromState(
       pricesState,
       selectedSummary.brand,
@@ -100,40 +115,38 @@ export function AdminControlPanel({
       financeConfig.vatRate,
       financeConfig.roundingMode,
     );
-    priceText = calc.hasPrice ? formatTry(calc.finalPrice) : '- ₺';
+    priceText = calc.hasPrice ? formatTry(calc.finalPrice) : '— ₺';
   }
 
-  const handleAddDevice = (e: FormEvent) => {
+  const submitDevice = (e: FormEvent) => {
     e.preventDefault();
     if (onAddDevice(deviceBrand, newDeviceName)) setNewDeviceName('');
   };
-
-  const handleAddQuality = (e: FormEvent) => {
+  const submitQuality = (e: FormEvent) => {
     e.preventDefault();
     if (onAddQuality(qualityGroup, newQualityName)) setNewQualityName('');
   };
-
-  const handleAddGroup = (e: FormEvent) => {
+  const submitGroup = (e: FormEvent) => {
     e.preventDefault();
     if (onAddGroup(newGroupName)) setNewGroupName('');
   };
-
-  const handleAddBrand = (e: FormEvent) => {
+  const submitBrand = (e: FormEvent) => {
     e.preventDefault();
     if (onAddBrand(newBrandName)) setNewBrandName('');
   };
 
   return (
-    <Card className="gap-0 overflow-hidden rounded-xl border bg-[var(--bg-surface)] p-0 shadow-none">
-      {/* Üst Satır: Kur, KDV ve Anlık İşlem Özeti */}
-      <div className="flex flex-col gap-2.5 px-3.5 py-2.5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-end">
-          <div className="space-y-1">
-            <Label
-              htmlFor="v3DollarRate"
-              className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
-            >
-              Dolar Kuru (₺)
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
+      {/* 1. Kur ve KDV */}
+      <Card
+        aria-label="Kur ve KDV"
+        className="flex flex-col justify-between gap-2.5 rounded-xl border bg-[var(--bg-surface)] p-3.5 shadow-none xl:col-span-3"
+      >
+        <div className="text-[13px] font-semibold text-foreground">Kur ve KDV</div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <Label htmlFor="v3DollarRate" className={fieldLabel}>
+              Dolar kuru (₺)
             </Label>
             <Input
               id="v3DollarRate"
@@ -143,15 +156,11 @@ export function AdminControlPanel({
               inputMode="decimal"
               value={String(financeConfig.rate)}
               onChange={(e) => onFinanceChange(e.target.value, String(financeConfig.vatRate))}
-              className="mono-nums h-8 w-full bg-[var(--bg-elevated)] text-right text-base font-medium sm:w-[88px] sm:text-sm"
+              className={`${fieldInput} mono-nums text-right font-medium`}
             />
           </div>
-
-          <div className="space-y-1">
-            <Label
-              htmlFor="v3VatRate"
-              className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
-            >
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <Label htmlFor="v3VatRate" className={fieldLabel}>
               KDV (%)
             </Label>
             <Input
@@ -163,220 +172,204 @@ export function AdminControlPanel({
               inputMode="decimal"
               value={String(financeConfig.vatRate)}
               onChange={(e) => onFinanceChange(String(financeConfig.rate), e.target.value)}
-              className="mono-nums h-8 w-full bg-[var(--bg-elevated)] text-right text-base font-medium sm:w-[74px] sm:text-sm"
+              className={`${fieldInput} mono-nums text-right font-medium`}
             />
           </div>
         </div>
+      </Card>
 
-        <div className="flex flex-1 flex-wrap items-center justify-between gap-3 border-t pt-2.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <div className="min-w-0 space-y-0.5">
-              <div className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground">
-                Seçilen Cihaz
-              </div>
-              <div className="max-w-[220px] truncate text-sm font-semibold text-foreground">
-                {selectedDevice || 'Seçilmedi'}
-              </div>
-            </div>
+      {/* 2. Seçili İşlem Özeti */}
+      <Card
+        aria-label="Seçili işlem özeti"
+        className="flex flex-col justify-between gap-2.5 rounded-xl border bg-[var(--bg-surface)] p-3.5 shadow-none xl:col-span-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[13px] font-semibold text-foreground">Seçili işlem</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onResetSummary}
+            disabled={!hasMatchingSummary}
+            aria-label="Seçimi sıfırla"
+            title="Seçimi sıfırla"
+            className="size-7 shrink-0"
+          >
+            <RotateCcw className="size-3.5" />
+          </Button>
+        </div>
 
-            <div className="min-w-0 space-y-0.5">
-              <div className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground">
-                İşlem / Kalite
-              </div>
-              <div className="max-w-[240px] truncate text-sm font-medium text-foreground">
-                {serviceText}
-              </div>
+        <div className="flex items-center justify-between gap-2.5 rounded-lg border bg-[var(--bg-elevated)] px-3 py-2">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-semibold text-foreground">
+              {selectedDevice || 'Cihaz seçilmedi'}
             </div>
+            <div className="truncate text-xs text-muted-foreground">{serviceText}</div>
           </div>
+          <span className="mono-nums shrink-0 rounded-md border border-[var(--price-border)] bg-[var(--price-bg)] px-2.5 py-1 text-[13px] font-semibold text-[var(--price-text)]">
+            {priceText}
+          </span>
+        </div>
+      </Card>
 
-          <div className="flex items-center gap-2.5">
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--price-text)]">
-                Anlık Fiyat
-              </span>
-              <span className="mono-nums min-w-[96px] rounded-md border border-[var(--price-border)] bg-[var(--price-bg)] px-3 py-1 text-center text-sm font-semibold text-[var(--price-text)]">
-                {priceText}
-              </span>
+      {/* 3. Kataloğa Ekle */}
+      <Card
+        aria-label="Katalog ekle"
+        className="flex flex-col justify-between gap-2.5 rounded-xl border bg-[var(--bg-surface)] p-3.5 shadow-none md:col-span-2 xl:col-span-6"
+      >
+        <Tabs value={tab} onValueChange={(v) => setTab(v as AddTab)}>
+          <TabsList className="grid !h-auto w-full grid-cols-4 gap-1 rounded-lg bg-[var(--bg-elevated)] p-1">
+            {(
+              [
+                ['device', 'Cihaz'],
+                ['quality', 'Kalite'],
+                ['group', 'Hizmet'],
+                ['brand', 'Sınıf'],
+              ] as const
+            ).map(([value, label]) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="h-8.5 w-full px-2 text-[13px] font-medium sm:h-8 sm:text-xs"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        {tab === 'device' && (
+          <form
+            onSubmit={submitDevice}
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+          >
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickDeviceBrand" className={fieldLabel}>
+                Cihaz sınıfı
+              </Label>
+              <Select value={deviceBrand} onValueChange={setDeviceBrand}>
+                <SelectTrigger id="v3QuickDeviceBrand" className={fieldSelect}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onResetSummary}
-              disabled={!hasMatchingSummary}
-              className="h-8 gap-1 text-xs"
-            >
-              <RotateCcw className="size-3.5" />
-              Sıfırla
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickDeviceName" className={fieldLabel}>
+                Cihaz adı
+              </Label>
+              <Input
+                id="v3QuickDeviceName"
+                value={newDeviceName}
+                onChange={(e) => setNewDeviceName(e.target.value)}
+                className={fieldInput}
+              />
+            </div>
+            <Button type="submit" className="h-10 shrink-0 px-3.5 text-xs sm:h-9">
+              + Cihaz
             </Button>
-          </div>
-        </div>
-      </div>
+          </form>
+        )}
 
-      {/* Alt Satır: Eşit Genişlikli 4'lü Hızlı Katalog Ekleme Şeridi */}
-      <div className="grid grid-cols-1 gap-2 border-t bg-[var(--bg-elevated)]/40 p-2 sm:grid-cols-2 xl:grid-cols-4">
-        {/* + Cihaz */}
-        <form
-          onSubmit={handleAddDevice}
-          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-1.5 rounded-lg border bg-[var(--bg-canvas)] p-2"
-        >
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickDeviceBrand"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
-            >
-              Cihaz Sınıfı
-            </Label>
-            <Select value={deviceBrand} onValueChange={setDeviceBrand}>
-              <SelectTrigger
-                id="v3QuickDeviceBrand"
-                size="sm"
-                className="h-[30px] w-full min-w-0 bg-[var(--bg-surface)] text-xs"
-              >
-                <SelectValue placeholder="Marka" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((cat) => (
-                  <SelectItem key={cat} value={cat}>
-                    {cat}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickDeviceName"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
-            >
-              Cihaz Adı
-            </Label>
-            <Input
-              id="v3QuickDeviceName"
-              value={newDeviceName}
-              onChange={(e) => setNewDeviceName(e.target.value)}
-              placeholder="iPhone 16"
-              className="h-[30px] w-full bg-[var(--bg-surface)] text-base sm:text-xs"
-            />
-          </div>
-          <Button type="submit" size="sm" className="h-[30px] shrink-0 px-2.5 text-xs">
-            + Cihaz
-          </Button>
-        </form>
-
-        {/* + Kalite */}
-        <form
-          onSubmit={handleAddQuality}
-          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-1.5 rounded-lg border bg-[var(--bg-canvas)] p-2"
-        >
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickQualityGroup"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
-            >
-              Ana Grup
-            </Label>
-            <Select value={qualityGroup} onValueChange={setQualityGroup}>
-              <SelectTrigger
-                id="v3QuickQualityGroup"
-                size="sm"
-                className="h-[30px] w-full min-w-0 bg-[var(--bg-surface)] text-xs"
-              >
-                <SelectValue placeholder="Hizmet" />
-              </SelectTrigger>
-              <SelectContent>
-                {groupKeys.map((grp) => (
-                  <SelectItem key={grp} value={grp}>
-                    {grp}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickQualityName"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
-            >
-              Kalite Adı
-            </Label>
-            <Input
-              id="v3QuickQualityName"
-              value={newQualityName}
-              onChange={(e) => setNewQualityName(e.target.value)}
-              placeholder="Revize"
-              className="h-[30px] w-full bg-[var(--bg-surface)] text-base sm:text-xs"
-            />
-          </div>
-          <Button
-            type="submit"
-            size="sm"
-            className="h-[30px] shrink-0 bg-emerald-600 px-2.5 text-xs text-white hover:bg-emerald-700"
+        {tab === 'quality' && (
+          <form
+            onSubmit={submitQuality}
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
           >
-            + Kalite
-          </Button>
-        </form>
-
-        {/* + Hizmet */}
-        <form
-          onSubmit={handleAddGroup}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-1.5 rounded-lg border bg-[var(--bg-canvas)] p-2"
-        >
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickGroupName"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickQualityGroup" className={fieldLabel}>
+                Ana grup
+              </Label>
+              <Select value={qualityGroup} onValueChange={setQualityGroup}>
+                <SelectTrigger id="v3QuickQualityGroup" className={fieldSelect}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {groupKeys.map((grp) => (
+                    <SelectItem key={grp} value={grp}>
+                      {grp}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickQualityName" className={fieldLabel}>
+                Kalite adı
+              </Label>
+              <Input
+                id="v3QuickQualityName"
+                value={newQualityName}
+                onChange={(e) => setNewQualityName(e.target.value)}
+                className={fieldInput}
+              />
+            </div>
+            <Button
+              type="submit"
+              className="h-10 shrink-0 bg-emerald-600 px-3.5 text-xs text-white hover:bg-emerald-700 sm:h-9"
             >
-              Yeni Hizmet
-            </Label>
-            <Input
-              id="v3QuickGroupName"
-              value={newGroupName}
-              onChange={(e) => setNewGroupName(e.target.value)}
-              placeholder="Flex İşlemi"
-              className="h-[30px] w-full bg-[var(--bg-surface)] text-base sm:text-xs"
-            />
-          </div>
-          <Button
-            type="submit"
-            size="sm"
-            className="h-[30px] shrink-0 bg-indigo-600 px-2.5 text-xs text-white hover:bg-indigo-700"
-          >
-            + Hizmet
-          </Button>
-        </form>
+              + Kalite
+            </Button>
+          </form>
+        )}
 
-        {/* + Sınıf */}
-        <form
-          onSubmit={handleAddBrand}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-1.5 rounded-lg border bg-[var(--bg-canvas)] p-2"
-        >
-          <div className="min-w-0">
-            <Label
-              htmlFor="v3QuickBrandName"
-              className="mb-1 block truncate text-[10.5px] font-medium leading-none text-muted-foreground"
-            >
-              Yeni Sınıf
-            </Label>
-            <Input
-              id="v3QuickBrandName"
-              value={newBrandName}
-              onChange={(e) => setNewBrandName(e.target.value)}
-              placeholder="Huawei"
-              className="h-[30px] w-full bg-[var(--bg-surface)] text-base sm:text-xs"
-            />
-          </div>
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            className="h-[30px] shrink-0 border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 text-xs text-[var(--warning)] hover:opacity-90"
+        {tab === 'group' && (
+          <form
+            onSubmit={submitGroup}
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
           >
-            + Sınıf
-          </Button>
-        </form>
-      </div>
-    </Card>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickGroupName" className={fieldLabel}>
+                Yeni hizmet
+              </Label>
+              <Input
+                id="v3QuickGroupName"
+                value={newGroupName}
+                onChange={(e) => setNewGroupName(e.target.value)}
+                className={fieldInput}
+              />
+            </div>
+            <Button
+              type="submit"
+              className="h-10 shrink-0 bg-indigo-600 px-3.5 text-xs text-white hover:bg-indigo-700 sm:h-9"
+            >
+              + Hizmet
+            </Button>
+          </form>
+        )}
+
+        {tab === 'brand' && (
+          <form
+            onSubmit={submitBrand}
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+          >
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="v3QuickBrandName" className={fieldLabel}>
+                Yeni sınıf
+              </Label>
+              <Input
+                id="v3QuickBrandName"
+                value={newBrandName}
+                onChange={(e) => setNewBrandName(e.target.value)}
+                className={fieldInput}
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="outline"
+              className="h-10 shrink-0 border-[var(--warning-border)] bg-[var(--warning-soft)] px-3.5 text-xs text-[var(--warning)] hover:opacity-90 sm:h-9"
+            >
+              + Sınıf
+            </Button>
+          </form>
+        )}
+      </Card>
+    </div>
   );
 }

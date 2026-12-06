@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/assistant-ui/elements/error-state';
-import { Button } from '@/components/ui/button';
+import { ChevronDown } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
+import { SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DeviceSidebar } from '@/features/directory/DeviceSidebar';
 import { Topbar } from '@/features/layout/Topbar';
@@ -21,6 +22,26 @@ import { getTodayDateKey } from '@/services/csvBackup';
 import type { SearchDocument } from '@/services/search';
 import { cn } from '@/utils/cn';
 
+function SidebarKeyboardBridge({
+  searchInputRef,
+}: {
+  searchInputRef: React.RefObject<HTMLInputElement | null>;
+}) {
+  const { isMobile } = useSidebar();
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const activeTag = document.activeElement?.tagName || '';
+      if (e.key === '/' && !isMobile && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        e.preventDefault();
+        setTimeout(() => searchInputRef.current?.focus(), 20);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isMobile, searchInputRef]);
+  return null;
+}
+
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const {
@@ -28,7 +49,6 @@ export function App() {
     financeConfig,
     searchIndex,
     isCustomerMode,
-    mobilePane,
     setMobilePane,
     selectedBrand,
     selectedDevice,
@@ -80,6 +100,7 @@ export function App() {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [flashTargetKey, setFlashTargetKey] = useState<string | null>(null);
 
   const sidebarSearchRef = useRef<HTMLInputElement | null>(null);
@@ -92,21 +113,14 @@ export function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName || '';
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setGlobalSearchOpen(true);
-        return;
-      }
-      if (e.key === '/' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
-        e.preventDefault();
-        if (window.innerWidth < 1024) setMobilePane('directory');
-        setTimeout(() => sidebarSearchRef.current?.focus(), 20);
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [setMobilePane]);
+  }, []);
 
   const triggerFlash = useCallback((key: string) => {
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
@@ -195,9 +209,29 @@ export function App() {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex h-[100dvh] max-w-[100vw] flex-col overflow-hidden bg-background text-foreground print:h-auto print:overflow-visible">
+      <SidebarProvider className="h-[100dvh] min-h-0 overflow-hidden bg-background text-foreground print:h-auto print:overflow-visible">
+        <SidebarKeyboardBridge searchInputRef={sidebarSearchRef} />
+        <DeviceSidebar
+          categories={catalog.categories}
+          devicesMap={catalog.devicesMap}
+          activeBrandFilter={activeBrandFilter}
+          onChangeBrandFilter={setActiveBrandFilter}
+          searchQuery={deviceSearchQuery}
+          onChangeSearchQuery={setDeviceSearchQuery}
+          selectedBrand={selectedBrand}
+          selectedDevice={selectedDevice}
+          onSelectDevice={selectDevice}
+          isCustomerMode={isCustomerMode}
+          onMoveDevice={moveDevice}
+          onSortBrandDevices={sortBrandDevices}
+          onRemoveDevice={removeDevice}
+          searchInputRef={sidebarSearchRef}
+        />
+        <SidebarInset className="min-h-0 min-w-0 overflow-hidden print:overflow-visible">
         <div className="no-print">
           <Topbar
+            selectedBrand={selectedBrand}
+            selectedDevice={selectedDevice}
             isCustomerMode={isCustomerMode}
             theme={theme}
             onToggleTheme={toggleTheme}
@@ -223,66 +257,12 @@ export function App() {
           />
         </div>
 
-        {/* Mobil Bölüm Seçici (Sadece Yönetici Modunda) */}
-        {!isCustomerMode && (
-          <div className="no-print grid shrink-0 grid-cols-2 gap-2 border-b bg-[var(--bg-surface)] px-3 py-2 lg:hidden">
-            <Button
-              type="button"
-              variant={mobilePane === 'directory' ? 'default' : 'secondary'}
-              size="sm"
-              onClick={() => setMobilePane('directory')}
-              className="h-9 text-xs font-medium"
-            >
-              Cihazlar
-            </Button>
-            <Button
-              type="button"
-              variant={mobilePane === 'stage' ? 'default' : 'secondary'}
-              size="sm"
-              onClick={() => setMobilePane('stage')}
-              className="h-9 text-xs font-medium"
-            >
-              Tamir Masası
-            </Button>
-          </div>
-        )}
-
-        {/* 2 Sütunlu Çalışma Alanı */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[280px_minmax(0,1fr)] print:block print:overflow-visible">
-          <div
-            className={cn(
-              'no-print min-h-0 overflow-hidden',
-              !isCustomerMode && mobilePane === 'directory'
-                ? 'flex flex-col'
-                : 'hidden lg:flex lg:flex-col',
-            )}
-          >
-            <DeviceSidebar
-              categories={catalog.categories}
-              devicesMap={catalog.devicesMap}
-              activeBrandFilter={activeBrandFilter}
-              onChangeBrandFilter={setActiveBrandFilter}
-              searchQuery={deviceSearchQuery}
-              onChangeSearchQuery={setDeviceSearchQuery}
-              selectedBrand={selectedBrand}
-              selectedDevice={selectedDevice}
-              onSelectDevice={selectDevice}
-              isCustomerMode={isCustomerMode}
-              onMoveDevice={moveDevice}
-              onSortBrandDevices={sortBrandDevices}
-              onRemoveDevice={removeDevice}
-              onBackToStageMobile={() => setMobilePane('stage')}
-              searchInputRef={sidebarSearchRef}
-            />
-          </div>
-
           <main
             ref={centerPaneRef}
             className={cn(
-              'min-h-0 flex-col gap-3 overflow-y-auto bg-[var(--bg-canvas)] px-3 py-3 sm:px-4 sm:py-3 print:overflow-visible print:bg-white',
-              isCustomerMode && 'max-md:gap-2.5 max-md:px-2.5 max-md:py-2',
-              isCustomerMode || mobilePane === 'stage' ? 'flex' : 'hidden lg:flex',
-              isCustomerMode && selectedQuoteItems.size > 0 ? 'pb-24' : 'pb-7',
+              'min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-6 sm:px-5 print:overflow-visible print:bg-white',
+              'flex',
+              selectedQuoteItems.size > 0 ? 'pb-28' : 'pb-6',
             )}
           >
             {!isCustomerMode && syncError && (
@@ -296,7 +276,19 @@ export function App() {
             )}
 
             {!isCustomerMode && (
-              <div className="no-print">
+              <div className="no-print space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setAdminPanelOpen((v) => !v)}
+                  aria-expanded={adminPanelOpen}
+                  className="flex min-h-11 w-full items-center justify-between rounded-xl border bg-[var(--bg-surface)] px-4 text-sm font-semibold lg:hidden"
+                >
+                  Kur, KDV ve katalog yönetimi
+                  <ChevronDown
+                    className={cn('size-4 transition-transform', adminPanelOpen && 'rotate-180')}
+                  />
+                </button>
+                <div className={cn(!adminPanelOpen && 'max-lg:hidden')}>
                 <AdminControlPanel
                   financeConfig={financeConfig}
                   onFinanceChange={updateFinance}
@@ -312,10 +304,11 @@ export function App() {
                   onAddGroup={addGroup}
                   onAddBrand={addBrand}
                 />
+                </div>
               </div>
             )}
 
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-3">
               <div
                 className={cn(
                   'min-w-0 flex-1 space-y-3',
@@ -374,7 +367,6 @@ export function App() {
               </div>
             </div>
           </main>
-        </div>
 
         {isCustomerMode && (
           <CustomerQuoteBar
@@ -414,8 +406,9 @@ export function App() {
           onDeleteDailyBackup={deleteDailyBackup}
         />
 
+        </SidebarInset>
         <Toaster theme={theme} position="bottom-right" richColors />
-      </div>
+      </SidebarProvider>
     </TooltipProvider>
   );
 }
